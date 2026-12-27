@@ -1,0 +1,21 @@
+name: Test build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply sound fix and test logging
+        run: python3 test-build/apply.py
+      - name: Build
+        run: ./build.sh switch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HeliumNX-test
+          path: |
+            build/switch/HeliumNX.nro
+            build/switch/HeliumNX.elf
+          if-no-files-found: error

@@ -1,0 +1,21 @@
+name: No-audio test build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Turn off HeliumNX audio
+        run: |
+          f=source/platform/nx/platform_nx.cpp
+          sed -i 's|void openSounds() override { sounds_.open(romfsPath(kSoundFile)); }|void openSounds() override {}  // no-audio test build|' $f
+          grep -q "no-audio test build" $f
+      - name: Build
+        run: ./build.sh switch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HeliumNX-noaudio
+          path: build/switch/HeliumNX.nro
